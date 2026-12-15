@@ -2,19 +2,19 @@
 
 ![Status](https://img.shields.io/badge/status-in%20progress-yellow)
 
-Ansible automated configuration and hardening of a fresh Ubuntu 24.04 server: SSH, firewall, patching, monitoring, and tested backup/restore.
+Ansible-automated configuration and hardening of a fresh Ubuntu 24.04 server: SSH, firewall, patching, monitoring, and tested backup/restore.
 
 ## Overview
 
-One playbook takes a freshly installed Ubuntu Server 24.04 LTS to a hardened, monitored, backed up state. Every role is idempotent (a second run reports `changed=0`), secrets live in Ansible Vault, and recovery is tested rather than assumed.
+One playbook takes a freshly installed Ubuntu Server 24.04 LTS to a hardened, monitored, backed-up state. Every role is idempotent (a second run reports `changed=0`), secrets live in Ansible Vault, and recovery is tested rather than assumed.
 
-**Environment:** Mac mini running Ubuntu Server 24.04 LTS as the managed server, with a separate machine as the Ansible control node.
+**Environment:** two Ubuntu Server 24.04 LTS VMs (`dev` and `prod`) on a MacBook Pro hypervisor, managed with Ansible from a control node. Changes are tested on `dev` with `--check --diff` before they are applied to `prod`.
 
 ## Roles
 
 | Role | What it does | Status |
 |---|---|---|
-| `common` | Admin user with sudo, base packages, timezone and NTP, hostname, static IP | ⬜ |
+| `common` | Ansible service account (key-only, sudo) and a non-privileged user, base packages, timezone and NTP, hostname, static IP | ⬜ |
 | `ssh_hardening` | Key-only login, root login disabled, `AllowGroups`, login banner | ⬜ |
 | `firewall` | `ufw` default-deny inbound; allows SSH and monitoring ports | ⬜ |
 | `patching` | Unattended security updates; on-demand patch playbook that reboots only when required | ⬜ |
@@ -26,8 +26,9 @@ One playbook takes a freshly installed Ubuntu Server 24.04 LTS to a hardened, mo
 
 | Test | Result |
 |---|---|
-| Full rebuild from bare Ubuntu install | _TBD_ |
+| Timed rebuild: recreate a VM and run `site.yml` | _TBD_ |
 | Idempotency: second run of `site.yml` | _TBD (target: `changed=0`)_ |
+| Dev-to-prod promotion: same change tested on `dev`, then applied to `prod` | _TBD_ |
 | Restore test: delete a directory, restore with restic | _TBD_ |
 | Mock incident: break a service, diagnose, fix, write up | _TBD_ |
 | Lynis hardening score | _TBD (before → after)_ |
