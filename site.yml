@@ -1,6 +1,6 @@
 ---
 - name: Test
-  hosts: dev-server
+  hosts: all
   become: true
   roles:
     - common
