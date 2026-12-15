@@ -1,0 +1,10 @@
+---
+service_account_group: automation
+
+accounts:
+  - name: ansible
+    groups: ["{{ service_account_group }}"]
+    shell: /bin/bash
+  - name: opsuser
+    groups: [sshusers]
+    shell: /bin/bash

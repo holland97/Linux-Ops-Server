@@ -1,0 +1,6 @@
+---
+- name: Testing
+  hosts: dev-server
+  become: true
+  roles:
+    - common
