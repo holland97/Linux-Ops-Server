@@ -1,0 +1,25 @@
+# Vault password files (never commit these)
+.vault_pass
+.vault_password
+*.vault_password
+
+# Real inventory and environment variables (only the .example versions are committed)
+inventory/dev.yml
+inventory/prod.yml
+inventory/group_vars/dev.yml
+inventory/group_vars/prod.yml
+
+# SSH keys and certificates
+*.pem
+*.key
+id_ed25519
+id_ed25519.pub
+id_rsa
+id_rsa.pub
+
+# Ansible and OS noise
+*.retry
+.ansible/
+__pycache__/
+.DS_Store
+.vscode/
