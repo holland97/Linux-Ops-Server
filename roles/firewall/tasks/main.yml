@@ -4,7 +4,9 @@
     that:
       - firewall_control_node_ip is defined
       - firewall_control_node_ip | length > 0
-    fail_msg: "firewall_control_node_ip must be set to a non empty IP address in inventory/group_vars/<env>.yml"
+    fail_msg: >-
+     firewall_control_node_ip must be set to a non
+     empty IP address in inventory/group_vars/<env>.yml
 
 - name: Install UFW
   ansible.builtin.apt:
