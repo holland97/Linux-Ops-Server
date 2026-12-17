@@ -1,0 +1,40 @@
+---
+name: Code Scanner
+on:
+  pull_request:
+    branches: [develop, master]
+  push:
+    branches: [develop, master]
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check for exposed secrets
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Install Linters
+        run: pip install ansible ansible-lint yamllint
+
+      - name: Yamllint
+        run: yamllint .
+
+      - name: Ansible Lint
+        run: ansible-lint

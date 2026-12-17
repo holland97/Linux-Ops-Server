@@ -1,0 +1,6 @@
+---
+- name: Test
+  hosts: all
+  become: true
+  roles:
+    - common

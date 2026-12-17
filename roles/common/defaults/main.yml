@@ -1,0 +1,12 @@
+---
+common_packages:
+  - tree
+  - git
+  - htop
+  - curl
+  - vim
+  - rsync
+  - chrony
+
+common_timezone: America/New_York
+common_service_public_key_file: "~/.ssh/ansible-project.pub"
