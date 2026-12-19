@@ -8,3 +8,5 @@ accounts:
   - name: opsuser
     groups: [sshusers]
     shell: /bin/bash
+
+ssh_port: 22

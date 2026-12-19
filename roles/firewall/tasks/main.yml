@@ -1,2 +1,36 @@
 ---
-# tasks file for firewall
+- name: Check control node variable is defined
+  ansible.builtin.assert:
+    that:
+      - firewall_control_node_ip is defined
+      - firewall_control_node_ip | length > 0
+    fail_msg: >-
+     firewall_control_node_ip must be set to a non
+     empty IP address in inventory/group_vars/<env>.yml
+
+- name: Install UFW
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+
+- name: Allow SSH access from the control node
+  community.general.ufw:
+    rule: allow
+    direction: in
+    from_ip: "{{ firewall_control_node_ip }}"
+    to_port: "{{ ssh_port }}"
+    proto: tcp
+
+- name: Setup default incoming rule
+  community.general.ufw:
+    default: deny
+    direction: incoming
+
+- name: Setup default outgoing rule
+  community.general.ufw:
+    default: allow
+    direction: outgoing
+
+- name: Enable UFW
+  community.general.ufw:
+    state: enabled
