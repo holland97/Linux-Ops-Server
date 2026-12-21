@@ -1,2 +1,6 @@
 ---
-# defaults file for logging
+logging_journal_retention: 30d
+logging_journal_max_use: 1G
+logging_rotate:
+  ufw: {frequency: weekly, rotate: 8}
+  unattended_upgrades: {frequency: monthly, rotate: 8}
