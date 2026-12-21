@@ -1,2 +1,34 @@
 ---
-# tasks file for ssh_hardening
+- name: Write SSH hardening settings
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/00-ssh-hardening.conf
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      AllowGroups {{ service_account_group }}
+      Banner /etc/issue.net
+    owner: root
+    group: root
+    mode: "0600"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Reload ssh
+
+- name: Copy login banner to the console and SSH banner files
+  ansible.builtin.copy:
+    src: banner.txt
+    dest: "{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - /etc/issue
+    - /etc/issue.net
+
+- name: Set post login message
+  ansible.builtin.copy:
+    src: motd.sh
+    dest: /etc/update-motd.d/99-ops-motd
+    owner: root
+    group: root
+    mode: "0755"

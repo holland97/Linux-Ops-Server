@@ -6,7 +6,7 @@ accounts:
     groups: ["{{ service_account_group }}"]
     shell: /bin/bash
   - name: opsuser
-    groups: [sshusers]
+    groups: [operations]
     shell: /bin/bash
 
 ssh_port: 22
