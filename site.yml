@@ -6,3 +6,4 @@
     - common
     - firewall
     - ssh_hardening
+    - logging
