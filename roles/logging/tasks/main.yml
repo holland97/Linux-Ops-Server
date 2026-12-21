@@ -1,2 +1,61 @@
 ---
-# tasks file for logging
+- name: Create journald.conf.d folder
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Write journald settings
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/00-retention.conf
+    content: |
+     [Journal]
+     Storage=persistent
+     SystemMaxUse={{ logging_journal_max_use }}
+     MaxRetentionSec={{ logging_journal_retention }}
+     Compress=yes
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart journald
+
+- name: Configure ufw rotation policy
+  ansible.builtin.copy:
+    dest: /etc/logrotate.d/ufw
+    content: |
+      /var/log/ufw.log
+      {
+        rotate {{ logging_rotate.ufw.rotate }}
+        {{ logging_rotate.ufw.frequency }}
+        missingok
+        notifempty
+        compress
+        delaycompress
+        sharedscripts
+        postrotate
+          [ -x /usr/lib/rsyslog/rsyslog-rotate ] && /usr/lib/rsyslog/rsyslog-rotate || true
+        endscript
+      }
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Configure unattended_upgrades rotation policy
+  ansible.builtin.copy:
+    dest: /etc/logrotate.d/unattended-upgrades
+    content: |
+      /var/log/unattended-upgrades/unattended-upgrades.log
+      /var/log/unattended-upgrades/unattended-upgrades-dpkg.log
+      /var/log/unattended-upgrades/unattended-upgrades-shutdown.log
+      {
+        rotate {{ logging_rotate.unattended_upgrades.rotate }}
+        {{ logging_rotate.unattended_upgrades.frequency }}
+        compress
+        missingok
+        notifempty
+      }
+    owner: root
+    group: root
+    mode: "0644"
