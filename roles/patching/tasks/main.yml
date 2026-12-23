@@ -1,2 +1,15 @@
 ---
-# tasks file for patching
+- name: Ensure unattended-upgrades package exist
+  ansible.builtin.package:
+    name: unattended-upgrades
+    state: present
+
+- name: Create custom unattended-upgrades file
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/52-ops-unattended-upgrades
+    content: |
+      Unattended-Upgrade::Automatic-Reboot "{{ patching_automatic_reboot_option | lower}}";
+      Unattended-Upgrade::Automatic-Reboot-Time "{{ patching_automatic_reboot_time }}";
+    owner: root
+    group: root
+    mode: "0644"
