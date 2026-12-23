@@ -1,5 +1,5 @@
 ---
-- name: Test
+- name: Apply baseline configuration and hardening
   hosts: all
   become: true
   roles:
@@ -7,3 +7,4 @@
     - firewall
     - ssh_hardening
     - logging
+    - patching
