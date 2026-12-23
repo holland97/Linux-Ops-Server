@@ -1,2 +1,5 @@
 ---
-# defaults file for monitoring
+monitoring_netdata_port: 19999
+monitoring_netdata_config_dir: /etc/netdata
+monitoring_cpu_warn_threshold: 75
+monitoring_cpu_crit_threshold: 90

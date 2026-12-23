@@ -1,2 +1,5 @@
 ---
-# handlers file for monitoring
+- name: Restart netdata service
+  ansible.builtin.systemd_service:
+    name: netdata
+    state: restarted

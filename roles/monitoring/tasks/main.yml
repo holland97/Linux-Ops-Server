@@ -1,2 +1,57 @@
 ---
-# tasks file for monitoring
+- name: Download Netdata installer
+  ansible.builtin.get_url:
+    url: https://get.netdata.cloud/kickstart.sh
+    dest: /usr/local/src/netdata-kickstart.sh
+    mode: "0755"
+
+- name: Install Netdata
+  ansible.builtin.command: >-
+    sh /usr/local/src/netdata-kickstart.sh
+    --non-interactive --disable-telemetry --no-updates
+  args:
+    creates: /usr/sbin/netdata
+
+- name: Disable Netdata usage statistics
+  ansible.builtin.copy:
+    content: ""
+    dest: "{{ monitoring_netdata_config_dir }}/.opt-out-from-anonymous-statistics"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Enable and start netdata
+  ansible.builtin.systemd_service:
+    name: netdata
+    enabled: true
+    state: started
+
+- name: Create Netdata firewall rule
+  community.general.ufw:
+    rule: allow
+    direction: in
+    from_ip: "{{ firewall_control_node_ip }}"
+    to_port: "{{ monitoring_netdata_port }}"
+    proto: tcp
+
+- name: Create Netdata CPU alert
+  ansible.builtin.copy:
+    dest: "{{ monitoring_netdata_config_dir }}/health.d/ops-cpu-usage.conf"
+    content: |
+      alarm: ops_cpu_usage
+      on: system.cpu
+      class: Utilization
+      type: System
+      component: CPU
+      lookup: average -5m unaligned of user,system,softirq,irq,guest
+      units: %
+      every: 1m
+      warn: $this > {{ monitoring_cpu_warn_threshold }}
+      crit: $this > {{ monitoring_cpu_crit_threshold }}
+      delay: down 5m multiplier 1.5 max 1h
+      info: Average CPU utilization over the last 5 minutes
+      to: sysadmin
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart netdata service
