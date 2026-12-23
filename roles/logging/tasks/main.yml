@@ -21,7 +21,7 @@
     mode: "0644"
   notify: Restart journald
 
-- name: Configure ufw rotation policy
+- name: Configure UFW rotation policy
   ansible.builtin.copy:
     dest: /etc/logrotate.d/ufw
     content: |
