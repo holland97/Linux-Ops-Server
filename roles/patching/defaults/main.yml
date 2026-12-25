@@ -1,5 +1,3 @@
 ---
-patching_automatic_reboot_time: "23:00"
-patching_automatic_reboot_option: true
 patching_unattended_upgrade_days: 1
 patching_package_lists: 1
