@@ -7,3 +7,4 @@ all:
           ansible_user: ansible
           ansible_host: 192.0.2.30
           firewall_control_node_ip: 192.0.2.10
+          backups_repo: sftp:resticbackup@192.0.2.10:/srv/restic/prod

@@ -1,2 +1,103 @@
 ---
-# tasks file for backups
+- name: Install restic package
+  ansible.builtin.apt:
+    name: restic
+    state: present
+
+- name: Create restic password file
+  ansible.builtin.copy:
+    content: "{{ vault_restic_pw }}"
+    dest: "{{ backups_password_file }}"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Create root SSH directory
+  ansible.builtin.file:
+    path: /root/.ssh
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Copy restic SSH private key
+  ansible.builtin.copy:
+    content: "{{ vault_restic_ssh_key }}"
+    dest: "{{ backups_ssh_key_path }}"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Configure SSH for restic
+  ansible.builtin.copy:
+    dest: /root/.ssh/config
+    content: |
+      Host {{ firewall_control_node_ip }}
+        User resticbackup
+        IdentityFile {{ backups_ssh_key_path }}
+        StrictHostKeyChecking accept-new
+        BatchMode yes
+        ConnectTimeout 10
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Check whether restic repository exists
+  ansible.builtin.command: restic cat config
+  environment:
+    RESTIC_REPOSITORY: "{{ backups_repo }}"
+    RESTIC_PASSWORD_FILE: "{{ backups_password_file }}"
+  register: backups_repo_check
+  changed_when: false
+  failed_when: false
+
+- name: Initialize restic repository
+  ansible.builtin.command: restic init
+  environment:
+    RESTIC_REPOSITORY: "{{ backups_repo }}"
+    RESTIC_PASSWORD_FILE: "{{ backups_password_file }}"
+  when: backups_repo_check.rc != 0
+  changed_when: true
+
+- name: Install restic backup service
+  ansible.builtin.template:
+    src: restic-backup.service.j2
+    dest: /etc/systemd/system/restic-backup.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Install restic backup timer
+  ansible.builtin.template:
+    src: restic-backup.timer.j2
+    dest: /etc/systemd/system/restic-backup.timer
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Enable and start restic backup timer
+  ansible.builtin.systemd_service:
+    name: restic-backup.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Configure logrotate for restic backup log
+  ansible.builtin.copy:
+    dest: /etc/logrotate.d/restic-backup
+    content: |
+      {{ backups_log_file }} {
+          {{ backups_logrotate_frequency }}
+          rotate {{ backups_logrotate_rotation }}
+          compress
+          delaycompress
+          missingok
+          notifempty
+      }
+    owner: root
+    group: root
+    mode: "0644"

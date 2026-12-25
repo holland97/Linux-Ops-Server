@@ -9,3 +9,4 @@
     - logging
     - patching
     - monitoring
+    - backups
