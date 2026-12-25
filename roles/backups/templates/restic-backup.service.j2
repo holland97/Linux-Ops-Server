@@ -1,0 +1,13 @@
+[Unit]
+Description=Restic backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=RESTIC_REPOSITORY={{ backups_repo }}
+Environment=RESTIC_PASSWORD_FILE={{ backups_password_file }}
+ExecStart=/usr/bin/restic backup {{ backups_path | join(' ') }}
+ExecStart=/usr/bin/restic forget --keep-daily {{ backups_keep_daily }} --keep-weekly {{ backups_keep_weekly }} --keep-monthly {{ backups_keep_monthly }} --prune
+StandardOutput=append:{{ backups_log_file }}
+StandardError=append:{{ backups_log_file }}
