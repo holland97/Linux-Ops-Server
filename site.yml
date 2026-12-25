@@ -8,3 +8,5 @@
     - ssh_hardening
     - logging
     - patching
+    - monitoring
+    - backups
