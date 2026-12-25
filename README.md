@@ -20,7 +20,7 @@ One playbook takes a freshly installed Ubuntu Server 24.04 LTS to a hardened, mo
 | `patching` | Unattended security updates; on-demand patch playbook that reboots only when required | :white_check_mark: |
 | `logging` | journald retention, logrotate rules | :white_check_mark: |
 | `monitoring` | Netdata as a systemd service, with a disk-over-85% alert | :white_check_mark: |
-| `backups` | restic backups with retention rules, run by a systemd timer | ⬜ |
+| `backups` | restic backups with retention rules, run by a systemd timer | :white_check_mark: |
 
 ## Validation
 
